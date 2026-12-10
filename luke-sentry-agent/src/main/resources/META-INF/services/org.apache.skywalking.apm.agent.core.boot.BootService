@@ -1,0 +1,2 @@
+#com.luke.sentry.agent.apm.remote.SentryServiceClient
+com.luke.sentry.agent.apm.jvm.JVMServiceExtension

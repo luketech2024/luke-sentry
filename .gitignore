@@ -1,0 +1,34 @@
+# Java / Maven
+target/
+*.class
+*.log
+logs/
+dependency-reduced-pom.xml
+
+# IDE
+.idea/
+*.iml
+.vscode/
+!web/.vscode/
+.settings/
+.project
+.classpath
+
+# Node
+node_modules/
+dist/
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local config overrides (never commit real credentials)
+application-local.*
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db

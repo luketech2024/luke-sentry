@@ -1,0 +1,105 @@
+# luke-sentry 服务端配置
+# 所有地址、账号均为本地示例，生产环境请通过环境变量或 application-local.yml 覆盖，不要提交真实凭据。
+
+spring:
+  application:
+    name: luke-sentry
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/luke_sentry?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:luke_sentry}
+    password: ${MYSQL_PASSWORD:luke_sentry}
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+  cache:
+    # Arthas tunnel 集群信息使用本地缓存（Redis Cluster 部署时配置 spring.redis.cluster.nodes 会自动切换为 Redis 存储）
+    type: caffeine
+  kafka:
+    # 仅在 luke-sentry.kafka.enabled=true 时使用
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: latest
+      enable-auto-commit: false
+      max-poll-records: 1000
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      type: batch
+      ack-mode: batch
+      concurrency: 3
+      missing-topics-fatal: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+# Netty HTTP 服务端口（前端、探针上报、Arthas tunnel 共用）
+port: ${SENTRY_PORT:8080}
+# Netty 业务线程数，0 表示在 IO 线程处理
+work.threads: 50
+
+luke-sentry:
+  jwt:
+    # 必填：登录令牌签名密钥，建议 32 位以上随机字符串（openssl rand -hex 32）
+    secret: ${JWT_SECRET:}
+
+  # 未登记项目的应用上报数据时，自动归入的项目；置空则丢弃这类数据
+  auto-register-project: default
+
+  influx:
+    url: ${INFLUX_URL:http://localhost:8086}
+    username: ${INFLUX_USER:}
+    password: ${INFLUX_PASSWORD:}
+
+  # 后端探针日志经 filebeat 推送到 Kafka 时开启；关闭时探针使用 HTTP 直连上报
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+
+  # K8s 资源监控（依赖 Prometheus + kube-state-metrics）
+  prometheus:
+    enabled: false
+    url: http://localhost:9090
+    timeout: 10000
+
+  # 接口链路详情（SkyWalking OAP GraphQL）
+  skywalking:
+    enabled: false
+    url: http://localhost:12800/graphql
+
+  # 按项目覆盖 influx / prometheus / skywalking 配置，示例：
+  # projects:
+  #   order:
+  #     influx:
+  #       url: http://influx-order:8086
+
+  job:
+    enabled: true
+    # alert-scan-cron: "0 * * * * ?"
+    # data-clean-cron: "0 0 2 * * ?"
+
+  notice:
+    title: luke-sentry 告警
+    console-url: ${CONSOLE_URL:}
+    email:
+      host:
+      port: 465
+      ssl: true
+      username:
+      password:
+    wechat:
+      corp-id:
+      corp-secret:
+      agent-id:
+    sms:
+      url:
+    voice:
+      url:
+
+# 端到端延迟拆解日志（排查性能问题时开启）
+performance.debug.log: false
+
+logging:
+  file:
+    path: logs

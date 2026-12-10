@@ -1,0 +1,2 @@
+luke-sentry=com.luke.sentry.agent.apm.plugin.SentryAgentInstrumentation
+luke-sentry=com.luke.sentry.agent.apm.plugin.HttpAgentInstrumentation
